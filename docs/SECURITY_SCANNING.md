@@ -70,8 +70,6 @@ Run static analysis with security-focused lints:
 # Run the same checks as CI
 cargo clippy --all-targets -- \
   -W clippy::integer_arithmetic \
-  -W clippy::unwrap_used \
-  -W clippy::expect_used \
   -W clippy::panic \
   -W clippy::todo \
   -W clippy::unimplemented \
@@ -80,6 +78,10 @@ cargo clippy --all-targets -- \
   -W clippy::cast_sign_loss \
   -D warnings
 ```
+
+> [!IMPORTANT]
+> `clippy::unwrap_used` and `clippy::expect_used` are strictly denied in production builds directly at the crate roots using `#![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]`. Any attempt to compile or check production code containing `.unwrap()` or `.expect()` will fail.
+
 
 **What it checks:**
 - Integer overflow/underflow risks

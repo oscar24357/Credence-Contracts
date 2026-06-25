@@ -91,7 +91,7 @@ pub fn propose_slash(e: &Env, proposer: &Address, amount: i128) -> u64 {
         panic!("slash amount must be positive");
     }
     let id: u64 = e.storage().instance().get(&key_next_id()).unwrap_or(0);
-    let next_id = id.checked_add(1).expect("proposal id overflow");
+    let next_id = id.checked_add(1).unwrap_or_else(|| panic!("proposal id overflow"));
     e.storage().instance().set(&key_next_id(), &next_id);
 
     let proposal = SlashProposal {
@@ -182,7 +182,7 @@ fn count_votes(e: &Env, proposal_id: u64) -> (u32, u32, u32) {
         let vote_key = key_vote(proposal_id, effective);
         if e.storage().instance().has(&vote_key) {
             voted += 1;
-            let v: bool = e.storage().instance().get(&vote_key).unwrap();
+            let v: bool = e.storage().instance().get(&vote_key).unwrap_or(false);
             if v {
                 approve += 1;
             } else {

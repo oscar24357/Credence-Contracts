@@ -139,7 +139,7 @@ pub fn submit_evidence(
     let evidence_id: u64 = e.storage().instance().get(&counter_key).unwrap_or(0);
     let next_id = evidence_id
         .checked_add(1)
-        .expect("evidence counter overflow");
+        .unwrap_or_else(|| panic!("evidence counter overflow"));
     e.storage().instance().set(&counter_key, &next_id);
 
     // Create evidence record

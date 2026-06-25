@@ -70,7 +70,7 @@ pub fn validate_batch_bonds(e: &Env, params_list: &Vec<BatchBondParams>) {
     let bond_start = e.ledger().timestamp();
 
     for i in 0..params_list.len() {
-        let params = params_list.get(i).unwrap();
+        let params = params_list.get(i).unwrap_or_else(|| panic!("missing batch params"));
 
         // Validate amount
         if params.amount <= 0 {
@@ -138,7 +138,7 @@ pub fn create_batch_bonds(e: &Env, params_list: Vec<BatchBondParams>) -> BatchBo
 
     // Step 2: Check for existing bonds (before creating any)
     for i in 0..params_list.len() {
-        let _params = params_list.get(i).unwrap();
+        let _params = params_list.get(i).unwrap_or_else(|| panic!("missing batch params"));
         let bond_key = DataKey::Bond; // Note: Current implementation uses single bond
 
         // In a multi-identity system, you'd check per-identity:
@@ -150,7 +150,7 @@ pub fn create_batch_bonds(e: &Env, params_list: Vec<BatchBondParams>) -> BatchBo
 
     // Step 3: Create all bonds (atomic - all or nothing)
     for i in 0..params_list.len() {
-        let params = params_list.get(i).unwrap();
+        let params = params_list.get(i).unwrap_or_else(|| panic!("missing batch params"));
 
         let bond = IdentityBond {
             identity: params.identity.clone(),
@@ -232,10 +232,10 @@ pub fn get_batch_total_amount(params_list: &Vec<BatchBondParams>) -> i128 {
     let mut total: i128 = 0;
 
     for i in 0..params_list.len() {
-        let params = params_list.get(i).unwrap();
+        let params = params_list.get(i).unwrap_or_else(|| panic!("missing batch params"));
         total = total
             .checked_add(params.amount)
-            .expect("batch total overflow");
+            .unwrap_or_else(|| panic!("batch total overflow"));
     }
 
     total

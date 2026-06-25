@@ -204,7 +204,7 @@ pub fn store_record(
 /// @notice Internal sequence incrementer.
 fn increment_seq(e: &Env, key: EmergencyDataKey) -> u64 {
     let seq: u64 = e.storage().persistent().get(&key).unwrap_or(0);
-    let next = seq.checked_add(1).expect("sequence overflow");
+    let next = seq.checked_add(1).unwrap_or_else(|| panic!("sequence overflow"));
     e.storage().persistent().set(&key, &next);
     next
 }

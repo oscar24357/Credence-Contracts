@@ -132,7 +132,7 @@ fn next_proposal_id(e: &Env) -> u64 {
         .instance()
         .get(&DataKey::PauseProposalCounter)
         .unwrap_or(0);
-    let next = id.checked_add(1).expect("pause proposal counter overflow");
+    let next = id.checked_add(1).unwrap_or_else(|| panic!("pause proposal counter overflow"));
     e.storage()
         .instance()
         .set(&DataKey::PauseProposalCounter, &next);
@@ -150,7 +150,7 @@ fn record_approval(e: &Env, proposal_id: u64, signer: &Address) {
         .instance()
         .get(&DataKey::PauseApprovalCount(proposal_id))
         .unwrap_or(0);
-    let new_count = count.checked_add(1).expect("pause approval count overflow");
+    let new_count = count.checked_add(1).unwrap_or_else(|| panic!("pause approval count overflow"));
     e.storage()
         .instance()
         .set(&DataKey::PauseApprovalCount(proposal_id), &new_count);

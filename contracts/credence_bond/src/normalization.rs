@@ -69,10 +69,10 @@ pub fn normalize(e: &Env, token: &Address, amount: i128) -> i128 {
     
     let (scale, is_multiplier) = get_scale_info(e, token);
     if is_multiplier {
-        amount.checked_mul(scale).expect("normalization overflow: amount * scale exceeds i128")
+        amount.checked_mul(scale).unwrap_or_else(|| panic!("normalization overflow: amount * scale exceeds i128"))
     } else {
         amount.checked_div(scale)
-            .expect("normalization error: division by zero")
+            .unwrap_or_else(|| panic!("normalization error: division by zero"))
     }
 }
 
@@ -97,9 +97,9 @@ pub fn denormalize(e: &Env, token: &Address, amount: i128) -> i128 {
     let (scale, is_multiplier) = get_scale_info(e, token);
     if is_multiplier {
         amount.checked_div(scale)
-            .expect("denormalization error: division by zero")
+            .unwrap_or_else(|| panic!("denormalization error: division by zero"))
     } else {
-        amount.checked_mul(scale).expect("denormalization overflow: amount * scale exceeds i128")
+        amount.checked_mul(scale).unwrap_or_else(|| panic!("denormalization overflow: amount * scale exceeds i128"))
     }
 }
 

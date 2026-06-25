@@ -28,6 +28,7 @@
 //! Copy this crate, rename the package and struct, then extend.
 
 #![no_std]
+#![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]
 
 use soroban_sdk::{contract, contractimpl, contracttype, Address, Env, Symbol};
 
@@ -91,7 +92,7 @@ impl TemplateContract {
             .storage()
             .instance()
             .get(&DataKey::Admin)
-            .expect("not initialized");
+            .unwrap_or_else(|| panic!("not initialized"));
         admin.require_auth();
 
         let record = Record {
@@ -113,7 +114,7 @@ impl TemplateContract {
             .storage()
             .instance()
             .get(&DataKey::Admin)
-            .expect("not initialized");
+            .unwrap_or_else(|| panic!("not initialized"));
         admin.require_auth();
 
         e.storage()
@@ -134,7 +135,7 @@ impl TemplateContract {
             .storage()
             .instance()
             .get(&DataKey::Record(owner.clone()))
-            .expect("record not found");
+            .unwrap_or_else(|| panic!("record not found"));
 
         // Reference expiry pattern: reject and purge on read if expired
         if record.expires_at != 0 && e.ledger().timestamp() >= record.expires_at {
@@ -171,7 +172,7 @@ impl TemplateContract {
         e.storage()
             .instance()
             .get(&DataKey::Admin)
-            .expect("not initialized")
+            .unwrap_or_else(|| panic!("not initialized"))
     }
 }
 

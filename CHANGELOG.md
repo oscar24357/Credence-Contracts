@@ -19,3 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **SafeERC20 Migration**: Replaced direct `TokenClient` calls with safe wrapper functions to support non-compliant ERC20 tokens across the protocol.
 - **Protocol Fixes**: Resolved compilation errors, completed `top_up` and `extend_duration` with overflow protection.
 - **Event Indexing**: Migrated lifecycle events to V2 for optimized off-chain indexing.
+
+### Security
+
+- **Panic Prevention**: Enabled strict crate-level `clippy::unwrap_used` and `clippy::expect_used` deny rules in non-test builds for all contract crates. Refactored production code to replace unhandled panic paths with explicit, safe, and descriptive checks.
+

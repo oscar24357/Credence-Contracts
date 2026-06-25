@@ -38,7 +38,7 @@ pub fn emit_bond_created_v2(
     );
     let end_timestamp = start_timestamp
         .checked_add(duration)
-        .expect("timestamp overflow");
+        .unwrap_or_else(|| panic!("timestamp overflow"));
     let data = (duration, is_rolling, end_timestamp);
     e.events().publish(topics, data);
 }

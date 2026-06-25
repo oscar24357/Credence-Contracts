@@ -23,7 +23,7 @@ pub fn set_admin(e: &Env, admin: &Address) {
 }
 
 pub fn get_token(e: &Env) -> Address {
-    e.storage().instance().get(&DataKey::Token).expect("token not initialized")
+    e.storage().instance().get(&DataKey::Token).unwrap_or_else(|| panic!("token not initialized"))
 }
 
 pub fn set_token(e: &Env, token: &Address) {

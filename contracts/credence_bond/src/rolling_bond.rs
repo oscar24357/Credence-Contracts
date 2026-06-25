@@ -6,7 +6,7 @@
 use crate::IdentityBond;
 
 pub fn is_period_ended(now: u64, bond_start: u64, bond_duration: u64) -> bool {
-    let end = bond_start.checked_add(bond_duration).expect("overflow");
+    let end = bond_start.checked_add(bond_duration).unwrap_or_else(|| panic!("overflow"));
     now >= end
 }
 

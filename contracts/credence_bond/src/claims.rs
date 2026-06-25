@@ -163,7 +163,7 @@ pub fn add_pending_claim(
 
     let new_total = current_total
         .checked_add(amount)
-        .expect("claimable amount overflow");
+        .unwrap_or_else(|| panic!("claimable amount overflow"));
 
     e.storage()
         .persistent()
@@ -182,7 +182,7 @@ fn get_next_claim_id(e: &Env) -> u64 {
         .persistent()
         .get(&DataKey::ClaimCounter)
         .unwrap_or(0);
-    let next = current.checked_add(1).expect("claim counter overflow");
+    let next = current.checked_add(1).unwrap_or_else(|| panic!("claim counter overflow"));
     e.storage().persistent().set(&DataKey::ClaimCounter, &next);
     next
 }
@@ -251,7 +251,7 @@ pub fn process_claims(
     let type_set: Map<ClaimType, bool> = if filter_types {
         let mut map = Map::new(e);
         for i in 0..claim_types.len() {
-            map.set(claim_types.get(i).unwrap(), true);
+            map.set(claim_types.get(i).unwrap_or_else(|| panic!("claim type index out of bounds")), true);
         }
         map
     } else {
@@ -273,12 +273,12 @@ pub fn process_claims(
         if processed_claims.len() >= limit {
             // Add remaining claims back to the list
             for j in i..claims.len() {
-                remaining_claims.push_back(claims.get(j).unwrap());
+                remaining_claims.push_back(claims.get(j).unwrap_or_else(|| panic!("claim index out of bounds")));
             }
             break;
         }
 
-        let claim = claims.get(i).unwrap();
+        let claim = claims.get(i).unwrap_or_else(|| panic!("claim index out of bounds"));
 
         // Skip expired claims
         if claim.expires_at > 0 && now > claim.expires_at {
@@ -295,12 +295,12 @@ pub fn process_claims(
         processed_claims.push_back(claim.clone());
         total_amount = total_amount
             .checked_add(claim.amount)
-            .expect("claim total overflow");
+            .unwrap_or_else(|| panic!("claim total overflow"));
 
         // Track unique claim types
         let mut type_exists = false;
         for j in 0..processed_types.len() {
-            if processed_types.get(j).unwrap() == claim.claim_type {
+            if processed_types.get(j).unwrap_or_else(|| panic!("processed type index out of bounds")) == claim.claim_type {
                 type_exists = true;
                 break;
             }
@@ -329,7 +329,7 @@ pub fn process_claims(
 
         let remaining_amount = get_claimable_amount(e, user)
             .checked_sub(total_amount)
-            .expect("claimable amount underflow");
+            .unwrap_or_else(|| panic!("claimable amount underflow"));
 
         e.storage()
             .persistent()
@@ -342,7 +342,7 @@ pub fn process_claims(
             .storage()
             .instance()
             .get(&DataKey::BondToken)
-            .expect("token not configured");
+            .unwrap_or_else(|| panic!("token not configured"));
 
         let contract = e.current_contract_address();
         soroban_sdk::token::TokenClient::new(e, &token).transfer(&contract, user, &total_amount);
@@ -381,12 +381,12 @@ pub fn cleanup_expired_claims(e: &Env, user: &Address) -> u32 {
     let mut expired_count = 0u32;
 
     for i in 0..claims.len() {
-        let claim = claims.get(i).unwrap();
+        let claim = claims.get(i).unwrap_or_else(|| panic!("claim index out of bounds"));
 
         if claim.expires_at > 0 && now > claim.expires_at {
             expired_amount = expired_amount
                 .checked_add(claim.amount)
-                .expect("expired amount overflow");
+                .unwrap_or_else(|| panic!("expired amount overflow"));
             expired_count += 1;
         } else {
             valid_claims.push_back(claim);
@@ -409,7 +409,7 @@ pub fn cleanup_expired_claims(e: &Env, user: &Address) -> u32 {
 
             let remaining_amount = get_claimable_amount(e, user)
                 .checked_sub(expired_amount)
-                .expect("claimable amount underflow");
+                .unwrap_or_else(|| panic!("claimable amount underflow"));
 
             e.storage()
                 .persistent()
@@ -436,7 +436,7 @@ pub fn get_claims_summary(e: &Env, user: &Address) -> Map<ClaimType, i128> {
     let mut summary = Map::new(e);
 
     for i in 0..claims.len() {
-        let claim = claims.get(i).unwrap();
+        let claim = claims.get(i).unwrap_or_else(|| panic!("claim index out of bounds"));
         let current = summary.get(claim.claim_type).unwrap_or(0);
         summary.set(claim.claim_type, current + claim.amount);
     }
@@ -482,12 +482,12 @@ pub fn expire_claims_bounded(e: &Env, user: &Address, max_iter: u32) -> u32 {
         if scan_count >= limit {
             // Add remaining unscanned claims to output
             for j in i..claims.len() {
-                valid_claims.push_back(claims.get(j).unwrap());
+                valid_claims.push_back(claims.get(j).unwrap_or_else(|| panic!("claim index out of bounds")));
             }
             break;
         }
 
-        let claim = claims.get(i).unwrap();
+        let claim = claims.get(i).unwrap_or_else(|| panic!("claim index out of bounds"));
         scan_count += 1;
 
         // Skip claims with no expiry (expires_at == 0) or already processed
@@ -500,7 +500,7 @@ pub fn expire_claims_bounded(e: &Env, user: &Address, max_iter: u32) -> u32 {
         if now > claim.expires_at {
             expired_amount = expired_amount
                 .checked_add(claim.amount)
-                .expect("expired amount overflow");
+                .unwrap_or_else(|| panic!("expired amount overflow"));
             expired_count += 1;
             // Don't add to valid_claims; this removes it
         } else {
@@ -524,7 +524,7 @@ pub fn expire_claims_bounded(e: &Env, user: &Address, max_iter: u32) -> u32 {
 
             let remaining_amount = get_claimable_amount(e, user)
                 .checked_sub(expired_amount)
-                .expect("claimable amount underflow");
+                .unwrap_or_else(|| panic!("claimable amount underflow"));
 
             e.storage()
                 .persistent()

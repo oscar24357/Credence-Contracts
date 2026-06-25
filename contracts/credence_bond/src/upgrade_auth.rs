@@ -315,7 +315,7 @@ pub fn revoke_upgrade_auth(e: &Env, admin: &Address, address: &Address) {
         // Remove from authorized upgraders list
         let mut new_upgraders = Vec::new(e);
         for i in 0..upgraders.len() {
-            let upgrader = upgraders.get(i).unwrap();
+            let upgrader = upgraders.get(i).unwrap_or_else(|| panic!("missing upgrader"));
             if upgrader != *address {
                 new_upgraders.push_back(upgrader);
             }
@@ -466,7 +466,7 @@ pub fn propose_upgrade(
         .instance()
         .get(&DataKey::Upgrade(UpgradeKey::NextProposalId))
         .unwrap_or(1);
-    let next_id = proposal_id.checked_add(1).expect("proposal ID overflow");
+    let next_id = proposal_id.checked_add(1).unwrap_or_else(|| panic!("proposal ID overflow"));
     e.storage()
         .instance()
         .set(&DataKey::Upgrade(UpgradeKey::NextProposalId), &next_id);
@@ -522,7 +522,7 @@ pub fn approve_upgrade_proposal(e: &Env, approver: &Address, proposal_id: u64) {
 
     // Check if already approved
     for i in 0..proposal.approvals.len() {
-        if proposal.approvals.get(i).unwrap() == *approver {
+        if proposal.approvals.get(i).unwrap_or_else(|| panic!("missing approval")) == *approver {
             panic!("already approved");
         }
     }
@@ -770,7 +770,7 @@ pub fn accept_upgrade_admin(e: &Env, caller: &Address) {
 
     let mut already_in = false;
     for i in 0..upgraders.len() {
-        if upgraders.get(i).unwrap() == *caller {
+        if upgraders.get(i).unwrap_or_else(|| panic!("missing upgrader")) == *caller {
             already_in = true;
             break;
         }

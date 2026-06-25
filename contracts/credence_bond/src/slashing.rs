@@ -116,7 +116,7 @@ pub fn slash_bond(e: &Env, admin: &Address, amount: i128) -> crate::IdentityBond
     let available = bond
         .bonded_amount
         .checked_sub(bond.slashed_amount)
-        .expect("slashed exceeds bonded");
+        .unwrap_or_else(|| panic!("slashed exceeds bonded"));
 
     // 4. Cap slash at available balance (not just bonded_amount)
     let actual_slash_amount = if amount > available {
@@ -128,7 +128,7 @@ pub fn slash_bond(e: &Env, admin: &Address, amount: i128) -> crate::IdentityBond
     let new_slashed = bond
         .slashed_amount
         .checked_add(actual_slash_amount)
-        .expect("slashing caused overflow");
+        .unwrap_or_else(|| panic!("slashing caused overflow"));
 
     // Dust-floor clamp: eliminate sub-dust residual to prevent bad debt
     const DUST_THRESHOLD: i128 = 1;
@@ -247,7 +247,7 @@ pub fn unslash_bond(e: &Env, admin: &Address, amount: i128) -> crate::IdentityBo
     bond.slashed_amount = bond
         .slashed_amount
         .checked_sub(amount)
-        .expect("unslashing would reduce below 0");
+        .unwrap_or_else(|| panic!("unslashing would reduce below 0"));
 
     e.storage().instance().set(&key, &bond);
     crate::invariants::assert_self_consistent(e);
@@ -269,7 +269,7 @@ pub fn unslash_bond(e: &Env, admin: &Address, amount: i128) -> crate::IdentityBo
 pub fn get_available_balance(bonded_amount: i128, slashed_amount: i128) -> i128 {
     bonded_amount
         .checked_sub(slashed_amount)
-        .expect("slashed amount exceeds bonded amount")
+        .unwrap_or_else(|| panic!("slashed amount exceeds bonded amount"))
 }
 
 /// NatSpec-style: Checks if a bond is fully slashed.

@@ -128,7 +128,7 @@ pub fn register_bond_holder(e: &Env, identity: &Address) {
         }
 
         e.storage().instance().set(&active_key, &true);
-        let size = get_registry_size(e).checked_add(1).expect("registry size overflow");
+        let size = get_registry_size(e).checked_add(1).unwrap_or_else(|| panic!("registry size overflow"));
         e.storage().instance().set(&ScanKey::RegistrySize, &size);
 
         e.events().publish(
@@ -145,7 +145,7 @@ pub fn register_bond_holder(e: &Env, identity: &Address) {
 
     e.storage().instance().set(&active_key, &true);
 
-    let size = get_registry_size(e).checked_add(1).expect("registry size overflow");
+    let size = get_registry_size(e).checked_add(1).unwrap_or_else(|| panic!("registry size overflow"));
     e.storage().instance().set(&ScanKey::RegistrySize, &size);
 
     e.events().publish(
@@ -302,7 +302,7 @@ pub fn scan_liquidation_candidates(
     let mut candidates: Vec<LiquidationCandidate> = Vec::new(e);
 
     for i in cursor..end {
-        let identity = registry.get(i).unwrap();
+        let identity = registry.get(i).unwrap_or_else(|| panic!("registry item not found"));
 
         let is_active: bool = e
             .storage()

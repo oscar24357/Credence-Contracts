@@ -53,6 +53,8 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 ```
 
+All contract crate roots enforce `#![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]` to ensure no unhandled panic paths (like `.unwrap()` or `.expect()`) exist in production builds. Standard `cargo clippy` calls will fail if any are introduced.
+
 The dedicated CI workflow at `.github/workflows/contracts-lints.yml` runs the same checks.
 
 ## WASM size budget

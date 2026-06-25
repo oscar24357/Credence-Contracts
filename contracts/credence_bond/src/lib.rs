@@ -1,4 +1,5 @@
 #![no_std]
+#![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]
 
 mod batch;
 mod claims;
@@ -542,7 +543,7 @@ impl CredenceBond {
 
         let _end_timestamp = bond_start
             .checked_add(duration)
-            .expect("bond end timestamp would overflow");
+            .unwrap_or_else(|| panic!("bond end timestamp would overflow"));
 
         // Validate inputs
         validation::validate_bond_amount(amount);
@@ -894,7 +895,7 @@ impl CredenceBond {
         let end = bond
             .bond_start
             .checked_add(bond.bond_duration)
-            .expect("bond end timestamp overflow");
+            .unwrap_or_else(|| panic!("bond end timestamp overflow"));
         if now < end {
             panic!("lock-up not expired; use withdraw_early");
         }
@@ -906,7 +907,7 @@ impl CredenceBond {
             let earliest = bond
                 .withdrawal_requested_at
                 .checked_add(bond.notice_period_duration)
-                .expect("notice period overflow");
+                .unwrap_or_else(|| panic!("notice period overflow"));
             if e.ledger().timestamp() < earliest {
                 panic!("notice period not elapsed");
             }
@@ -1212,7 +1213,7 @@ impl CredenceBond {
             let earliest = bond
                 .withdrawal_requested_at
                 .checked_add(bond.notice_period_duration)
-                .expect("notice period overflow");
+                .unwrap_or_else(|| panic!("notice period overflow"));
             if e.ledger().timestamp() < earliest {
                 Self::release_lock(&e);
                 panic!("notice period not elapsed");

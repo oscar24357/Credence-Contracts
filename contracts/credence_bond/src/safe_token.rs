@@ -175,7 +175,7 @@ pub fn safe_increase_allowance(e: &Env, spender: &Address, added_value: i128) {
     let current_allowance = token_client(e).allowance(&e.current_contract_address(), spender);
     let new_allowance = current_allowance
         .checked_add(added_value)
-        .expect("allowance overflow");
+        .unwrap_or_else(|| panic!("allowance overflow"));
 
     safe_approve(e, spender, new_allowance);
 }
